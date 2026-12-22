@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أنا بطلة الحروف</title>
+  <style>
+    :root {
+      --bg1: #fdeff9;
+      --bg2: #e8f0ff;
+      --card: #ffffff;
+      --ink: #241937;
+      --muted: #6b5d82;
+      --pink: #ff4da6;
+      --purple: #7c3aed;
+      --mint: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(160deg, var(--bg1), var(--bg2));
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      padding: 18px 12px 36px;
+    }
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .header, .board {
+      background: var(--card);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(92, 45, 145, 0.12);
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .crown {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #ffd166, #f59e0b);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .status-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #fff7ed;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+    .sound-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #ede9fe;
+      color: var(--purple);
+    }
+    .progress-wrap {
+      margin-top: 12px;
+      background: #f3e8ff;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      transition: width 0.3s ease;
+    }
+    .meta {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .prompt {
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      border-radius: 18px;
+      padding: 12px 14px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #9d174d;
+    }
+    .letters {
+      margin: 18px 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(110px, 1fr));
+      gap: 14px;
+      justify-items: center;
+    }
+    .letter-tile {
+      width: 100%;
+      max-width: 155px;
+      aspect-ratio: 1 / 1;
+      border-radius: 26px;
+      border: 3px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+    .letter-tile:active { transform: scale(0.96); }
+    .letter-tile.t0 { background: #ffe4f1; border-color: #f472b6; color: #9d174d; }
+    .letter-tile.t1 { background: #ede9fe; border-color: #a78bfa; color: #5b21b6; }
+    .letter-tile.t2 { background: #fef3c7; border-color: #fbbf24; color: #92400e; grid-column: 1 / -1; max-width: 170px; }
+    .letter-tile.heard { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.28); }
+    .glyph { font-size: 56px; font-weight: 800; line-height: 1.05; }
+    .hint { font-size: 12px; opacity: 0.8; font-weight: 700; }
+    .result-box {
+      min-height: 58px;
+      border-radius: 18px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--mint);
+      margin-bottom: 14px;
+      letter-spacing: 2px;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .assemble-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 20px;
+      padding: 15px 18px;
+      font-size: 19px;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(90deg, var(--pink), var(--purple));
+      box-shadow: 0 10px 24px rgba(124, 58, 237, 0.28);
+    }
+    .shuffle-btn {
+      width: 100%;
+      border: 1px solid #e9d5ff;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--purple);
+      background: #faf5ff;
+      cursor: pointer;
+    }
+    .nav-row {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .nav-btn {
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .footer-note {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="header">
+      <div class="top-row">
+        <div class="crown">👑</div>
+        <div>
+          <h1>أنا بطلة الحروف</h1>
+          <p class="subtitle">هيا نقرأ ونجمع الكلمات بالفتحة! ✨</p>
+        </div>
+      </div>
+
+      <div class="status-row">
+        <span class="pill">⭐ <span id="stars">0</span></span>
+        <button class="sound-btn" id="soundToggle" type="button">🔊 الصوت شغال</button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="meta">
+        <span id="wordCounter">الكلمة 1 من 10</span>
+        <span id="encouragement">أحسنتِ</span>
+      </div>
+    </section>
+
+    <section class="board">
+      <div class="prompt">اقرئي كل حرف بالفتحة، ثم اضغطي لتجتمع الحروف!</div>
+
+      <div class="letters" id="lettersBox"></div>
+
+      <div class="result-box" id="resultBox">...</div>
+
+      <div class="actions">
+        <button class="assemble-btn" id="assembleBtn" type="button">✨ جمّعي الحروف! ✨</button>
+        <button class="shuffle-btn" id="shuffleBtn" type="button">🔀 فرّقي الحروف من جديد</button>
+      </div>
+
+      <div class="nav-row">
+        <button class="nav-btn" id="prevBtn" type="button">→ الكلمة السابقة</button>
+        <button class="nav-btn" id="nextBtn" type="button">الكلمة التالية ←</button>
+      </div>
+
+      <div class="footer-note">اضغطي على أي حرف لسماع صوته بالفتحة</div>
+    </section>
+  </main>
+
+  <script>
+    const words = [
+      { letters: ["جَ", "لَ", "سَ"], word: "جَلَسَ", spoken: "جَ لَ سَ .. جَلَسَ" },
+      { letters: ["دَ", "خَ", "لَ"], word: "دَخَلَ", spoken: "دَ خَ لَ .. دَخَلَ" },
+      { letters: ["خَ", "رَ", "جَ"], word: "خَرَجَ", spoken: "خَ رَ جَ .. خَرَجَ" },
+      { letters: ["رَ", "سَ", "مَ"], word: "رَسَمَ", spoken: "رَ سَ مَ .. رَسَمَ" },
+      { letters: ["رَ", "كِ", "بَ"], word: "رَكِبَ", spoken: "رَ كِ بَ .. رَكِبَ" },
+      { letters: ["سَ", "مِ", "عَ"], word: "سَمِعَ", spoken: "سَ مِ عَ .. سَمِعَ" },
+      { letters: ["فَ", "تَ", "حَ"], word: "فَتَحَ", spoken: "فَ تَ حَ .. فَتَحَ" },
+      { letters: ["ذَ", "هَ", "بَ"], word: "ذَهَبَ", spoken: "ذَ هَ بَ .. ذَهَبَ" },
+      { letters: ["كَ", "تَ", "بَ"], word: "كَتَبَ", spoken: "كَ تَ بَ .. كَتَبَ" },
+      { letters: ["نَ", "ظَ", "رَ"], word: "نَظَرَ", spoken: "نَ ظَ رَ .. نَظَرَ" }
+    ];
+
+    const praises = ["أحسنتِ", "رائع", "ممتاز"];
+    let index = 0;
+    let stars = 0;
+    let soundOn = true;
+    let heard = new Set();
+    let displayOrder = [];
+
+    const lettersBox = document.getElementById("lettersBox");
+    const resultBox = document.getElementById("resultBox");
+    const wordCounter = document.getElementById("wordCounter");
+    const progressBar = document.getElementById("progressBar");
+    const starsEl = document.getElementById("stars");
+    const encouragementEl = document.getElementById("encouragement");
+    const soundToggle = document.getElementById("soundToggle");
+
+    function speak(text) {
+      if (!soundOn || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ar-SA";
+      utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function shuffledIndices(len) {
+      const arr = Array.from({ length: len }, (_, i) => i);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      if (len > 1 && arr.every((val, idx) => val === idx)) {
+        [arr[0], arr[1]] = [arr[1], arr[0]];
+      }
+      return arr;
+    }
+
+    function renderTiles() {
+      const current = words[index];
+      heard = new Set();
+      lettersBox.innerHTML = "";
+      displayOrder.forEach((origIdx, slotIdx) => {
+        const ch = current.letters[origIdx];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `letter-tile t${slotIdx}`;
+        btn.innerHTML = `<span class="glyph">${ch}</span><span class="hint">اضغطي</span>`;
+        btn.addEventListener("click", () => {
+          heard.add(origIdx);
+          btn.classList.add("heard");
+          speak(ch);
+        });
+        lettersBox.appendChild(btn);
+      });
+    }
+
+    function render(resetOrder = true) {
+      const current = words[index];
+      if (resetOrder) {
+        displayOrder = Array.from({ length: current.letters.length }, (_, i) => i);
+      }
+      resultBox.textContent = "...";
+      wordCounter.textContent = `الكلمة ${index + 1} من ${words.length}`;
+      progressBar.style.width = `${((index + 1) / words.length) * 100}%`;
+      encouragementEl.textContent = praises[index % praises.length];
+      renderTiles();
+    }
+
+    document.getElementById("assembleBtn").addEventListener("click", () => {
+      const current = words[index];
+      resultBox.textContent = current.word;
+      encouragementEl.textContent = praises[(index + 1) % praises.length];
+      if (heard.size === current.letters.length) {
+        stars += 1;
+        starsEl.textContent = stars;
+      }
+      speak(current.spoken);
+    });
+
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      const current = words[index];
+      displayOrder = shuffledIndices(current.letters.length);
+      resultBox.textContent = "...";
+      renderTiles();
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      index = (index - 1 + words.length) % words.length;
+      render(true);
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      index = (index + 1) % words.length;
+      render(true);
+    });
+
+    soundToggle.addEventListener("click", () => {
+      soundOn = !soundOn;
+      soundToggle.textContent = soundOn ? "🔊 الصوت شغال" : "🔇 الصوت متوقف";
+    });
+
+    render(true);
+  </script>
+</body>
+</html>
